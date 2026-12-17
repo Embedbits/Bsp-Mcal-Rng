@@ -143,9 +143,9 @@ void It_Rng_Get_Data_Running_DeliversRandomBlocks( void )
 
     for( uint32_t index = 0u; RNG_FIFO_LEN > index; index ++ )
     {
-        orValue |= firstBlock.value[ index ] | secondBlock.value[ index ];
+        orValue |= firstBlock.Value[ index ] | secondBlock.Value[ index ];
 
-        if( firstBlock.value[ index ] != secondBlock.value[ index ] )
+        if( firstBlock.Value[ index ] != secondBlock.Value[ index ] )
         {
             diffCnt++;
         }
