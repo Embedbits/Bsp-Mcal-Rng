@@ -181,9 +181,9 @@ void It_Rng_Get_Data_Running_DeliversRandomBlocks( void )
 
     for( uint32_t index = 0u; RNG_FIFO_LEN > index; index ++ )
     {
-        orValue |= firstBlock.value[ index ] | secondBlock.value[ index ];
+        orValue |= firstBlock.Value[ index ] | secondBlock.Value[ index ];
 
-        if( firstBlock.value[ index ] != secondBlock.value[ index ] )
+        if( firstBlock.Value[ index ] != secondBlock.Value[ index ] )
         {
             diffCnt++;
         }
@@ -625,8 +625,8 @@ static void It_Rng_Set_PllSai1QActive( void )
 {
     rcc_PllConfigStruct_t pllConfig =
     {
-        .Pll_Source = RCC_PLL_SRC_HSI, .M_Divider = 1u,                   .N_Multiplier = IT_RNG_PLLSAI1_N_MULT,
-        .P_Divider  = 0u,              .Q_Divider = IT_RNG_PLLSAI1_Q_DIV, .R_Divider    = 0u
+        .PllSource  = RCC_PLL_SRC_HSI, .MDivider  = 1u,                   .NMultiplier  = IT_RNG_PLLSAI1_N_MULT,
+        .PDivider   = 0u,              .QDivider  = IT_RNG_PLLSAI1_Q_DIV, .RDivider     = 0u
     };
 
     TEST_ASSERT_EQUAL( RCC_REQUEST_OK, Rcc_Set_PllConfig( RCC_PLL_2, &pllConfig ) );

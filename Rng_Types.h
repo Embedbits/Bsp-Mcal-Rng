@@ -198,7 +198,7 @@ typedef enum
  * The NIST SP800-90B target is full entropy on the output (128-bit). */
 typedef struct
 {
-    uint32_t value[ RNG_FIFO_LEN ];
+    uint32_t Value[ RNG_FIFO_LEN ];
 }   rng_RandomData_t;
 
 
