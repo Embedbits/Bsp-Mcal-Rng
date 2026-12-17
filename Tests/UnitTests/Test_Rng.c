@@ -92,7 +92,7 @@ void setUp( void )
 {
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    utRng_Isr       = NULL;
+    utRng_Isr       = RNG_NULL_PTR;
     utRng_DataCnt   = 0u;
     utRng_ErrorCnt  = 0u;
     utRng_LastError = RNG_ERROR_NONE;
@@ -102,7 +102,7 @@ void setUp( void )
 
     for( uint32_t index = 0u; RNG_FIFO_LEN > index; index ++ )
     {
-        utRng_LastData.value[ index ] = 0u;
+        utRng_LastData.Value[ index ] = 0u;
     }
 
     Nvic_Set_PeriphIrq_Handler_Stub( Ut_Rng_NvicSetHandlerStub );
@@ -138,7 +138,7 @@ void Ut_Rng_Get_ModuleVersion_ReturnsVersion( void )
  *
  * \par Expected results
  * - RNG_REQUEST_OK, peripheral 1, HSI48, NIST, blocking, priority 0, no callbacks.
- * - NULL pointer: RNG_REQUEST_ERROR.
+ * - RNG_NULL_PTR pointer: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -154,7 +154,7 @@ void Ut_Rng_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_NULL( config.DataRdyCallback );
     TEST_ASSERT_NULL( config.ErrorCallback );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_DefaultConfig( RNG_NULL_PTR ) );
 }
 
 /* ============================ INITIALIZATION ============================== */
@@ -229,7 +229,7 @@ void Ut_Rng_Init_LseClkSource_ActivatesLseClock( void )
 /**
  * \brief   Rng_Init() rejects invalid configuration without HW access.
  *
- * \details NULL pointer, invalid peripheral, transfer style and clock source.
+ * \details RNG_NULL_PTR pointer, invalid peripheral, transfer style and clock source.
  *
  * \par Expected results
  * - RNG_REQUEST_ERROR, no RCC / NVIC call, registers untouched.
@@ -238,7 +238,7 @@ void Ut_Rng_Init_InvalidConfig_ReturnsError( void )
 {
     rng_ConfigStruct_t config = Ut_Rng_Get_Config( RNG_TRANSFER_BLOCKING );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Init( NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Init( RNG_NULL_PTR ) );
 
     config.PeriphId = RNG_PERIPH_CNT;
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Init( &config ) );
@@ -309,7 +309,7 @@ void Ut_Rng_Init_ConfigLocked_ReturnsError( void )
  * \par Expected results
  * - RNG_REQUEST_OK, NVIC deactivated, RCC reset pulse and clock disable of the
  *   used clock source (LSE), RNGEN and IE cleared, callbacks removed.
- * - NULL pointer / invalid peripheral: RNG_REQUEST_ERROR.
+ * - RNG_NULL_PTR pointer / invalid peripheral: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Deinit_ReleasesResources( void )
 {
@@ -342,7 +342,7 @@ void Ut_Rng_Deinit_ReleasesResources( void )
     TEST_ASSERT_NULL( dataRdyCb );
     TEST_ASSERT_NULL( errorCb );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Deinit( NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Deinit( RNG_NULL_PTR ) );
     config.PeriphId = RNG_PERIPH_CNT;
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Deinit( &config ) );
 }
@@ -377,7 +377,7 @@ void Ut_Rng_Deinit_RccFailure_ReturnsError( void )
  *
  * \par Expected results
  * - NIST configuration read back after init.
- * - Unknown register values: RNG_REQUEST_ERROR. NULL / invalid ID: RNG_REQUEST_ERROR.
+ * - Unknown register values: RNG_REQUEST_ERROR. RNG_NULL_PTR / invalid ID: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Get_Configuration_IdentifiesNist( void )
 {
@@ -391,7 +391,7 @@ void Ut_Rng_Get_Configuration_IdentifiesNist( void )
     UT_RNG_HTCR = 0x1234u;
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Configuration( RNG_PERIPH_1, &selection ) );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Configuration( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Configuration( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Configuration( RNG_PERIPH_CNT, &selection ) );
 }
 
@@ -531,7 +531,7 @@ void Ut_Rng_Set_ClkSource_LsiStopped_LsiStartedAndStopped( void )
  *
  * \par Expected results
  * - Divider 1, 4 and 32768 written to CR.CLKDIV and read back.
- * - Invalid divider / ID / NULL: RNG_REQUEST_ERROR.
+ * - Invalid divider / ID / RNG_NULL_PTR: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Set_ClkDivider_RoundTrip( void )
 {
@@ -553,7 +553,7 @@ void Ut_Rng_Set_ClkDivider_RoundTrip( void )
 
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ClkDivider( RNG_PERIPH_1, RNG_CLK_DIV_CNT ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ClkDivider( RNG_PERIPH_CNT, RNG_CLK_DIV_2 ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ClkDivider( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ClkDivider( RNG_PERIPH_1, RNG_NULL_PTR ) );
 }
 
 
@@ -562,7 +562,7 @@ void Ut_Rng_Set_ClkDivider_RoundTrip( void )
  *
  * \par Expected results
  * - Active: CED cleared (detection enabled), state active.
- * - Inactive: CED set, state inactive. NULL / invalid ID: RNG_REQUEST_ERROR.
+ * - Inactive: CED set, state inactive. RNG_NULL_PTR / invalid ID: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Set_ClockErrorDetect_ControlsCedBit( void )
 {
@@ -578,7 +578,7 @@ void Ut_Rng_Set_ClockErrorDetect_ControlsCedBit( void )
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Get_ClockErrorDetectState( RNG_PERIPH_1, &state ) );
     TEST_ASSERT_EQUAL( RNG_FUNCTION_ACTIVE, state );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ClockErrorDetectState( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ClockErrorDetectState( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ClockErrorDetectActive( RNG_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ClockErrorDetectInactive( RNG_PERIPH_CNT ) );
 }
@@ -589,7 +589,7 @@ void Ut_Rng_Set_ClockErrorDetect_ControlsCedBit( void )
  *
  * \par Expected results
  * - Inactive: ARDIS set, state inactive.
- * - Active: ARDIS cleared, state active. NULL / invalid ID: RNG_REQUEST_ERROR.
+ * - Active: ARDIS cleared, state active. RNG_NULL_PTR / invalid ID: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Set_AutoReset_ControlsArdisBit( void )
 {
@@ -605,7 +605,7 @@ void Ut_Rng_Set_AutoReset_ControlsArdisBit( void )
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Get_AutoResetState( RNG_PERIPH_1, &state ) );
     TEST_ASSERT_EQUAL( RNG_FUNCTION_ACTIVE, state );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_AutoResetState( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_AutoResetState( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_AutoResetActive( RNG_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_AutoResetInactive( RNG_PERIPH_CNT ) );
 }
@@ -617,7 +617,7 @@ void Ut_Rng_Set_AutoReset_ControlsArdisBit( void )
  *
  * \par Expected results
  * - Active: RNGEN set, execution state active.
- * - Inactive: RNGEN cleared, execution state inactive. Invalid ID / NULL: error.
+ * - Inactive: RNGEN cleared, execution state inactive. Invalid ID / RNG_NULL_PTR: error.
  */
 void Ut_Rng_Set_Exec_ControlsGenerator( void )
 {
@@ -640,7 +640,7 @@ void Ut_Rng_Set_Exec_ControlsGenerator( void )
 
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ExecActive( RNG_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ExecInactive( RNG_PERIPH_CNT ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ExecState( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ExecState( RNG_PERIPH_1, RNG_NULL_PTR ) );
 }
 
 
@@ -676,7 +676,7 @@ void Ut_Rng_Set_ExecPause_Blocking_ChangesState( void )
     TEST_ASSERT_EQUAL( RNG_FUNCTION_INACTIVE, state );
 
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ExecPauseInactive( RNG_PERIPH_1 ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ExecPauseState( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ExecPauseState( RNG_PERIPH_1, RNG_NULL_PTR ) );
 }
 
 
@@ -819,7 +819,7 @@ void Ut_Rng_Get_Data_DataReady_ReadsBlock( void )
 
     for( uint32_t index = 0u; RNG_FIFO_LEN > index; index ++ )
     {
-        TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, data.value[ index ] );
+        TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, data.Value[ index ] );
     }
 }
 
@@ -830,7 +830,7 @@ void Ut_Rng_Get_Data_DataReady_ReadsBlock( void )
  * \par Expected results
  * - No DRDY: RNG_REQUEST_ERROR, data ready state inactive.
  * - DRDY with seed error (SEIS): RNG_REQUEST_ERROR.
- * - NULL / invalid ID: RNG_REQUEST_ERROR.
+ * - RNG_NULL_PTR / invalid ID: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Get_Data_NotReadyOrSeedError_ReturnsError( void )
 {
@@ -845,9 +845,9 @@ void Ut_Rng_Get_Data_NotReadyOrSeedError_ReturnsError( void )
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Data( RNG_PERIPH_1, &data ) );
 
     RNG->SR = RNG_SR_DRDY;
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Data( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Data( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Data( RNG_PERIPH_CNT, &data ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_DataReadyState( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_DataReadyState( RNG_PERIPH_1, RNG_NULL_PTR ) );
 }
 
 /* ================================ ERRORS ================================== */
@@ -857,7 +857,7 @@ void Ut_Rng_Get_Data_NotReadyOrSeedError_ReturnsError( void )
  *
  * \par Expected results
  * - No flag: NONE, SEIS: SEED_ERR, CEIS: CLOCK_ERR, both: ALL.
- * - NULL / invalid ID: RNG_REQUEST_ERROR.
+ * - RNG_NULL_PTR / invalid ID: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Get_Error_MapsFlags( void )
 {
@@ -878,7 +878,7 @@ void Ut_Rng_Get_Error_MapsFlags( void )
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Get_Error( RNG_PERIPH_1, &errMask ) );
     TEST_ASSERT_EQUAL( RNG_ERROR_ALL, errMask );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Error( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Error( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_Error( RNG_PERIPH_CNT, &errMask ) );
 }
 
@@ -931,13 +931,13 @@ void Ut_Rng_Clear_Error_SeedWithoutAutoReset_ResetsConditioning( void )
  * \brief   Callback setters and getters.
  *
  * \par Expected results
- * - Set callbacks read back, NULL is accepted as callback.
- * - NULL output pointer / invalid ID: RNG_REQUEST_ERROR.
+ * - Set callbacks read back, RNG_NULL_PTR is accepted as callback.
+ * - RNG_NULL_PTR output pointer / invalid ID: RNG_REQUEST_ERROR.
  */
 void Ut_Rng_Set_Callbacks_RoundTrip( void )
 {
-    rng_DataRdyCallback_t *dataRdyCb = NULL;
-    rng_ErrCallback_t     *errorCb   = NULL;
+    rng_DataRdyCallback_t *dataRdyCb = RNG_NULL_PTR;
+    rng_ErrCallback_t     *errorCb   = RNG_NULL_PTR;
 
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Set_DataRdyCallback( RNG_PERIPH_1, Ut_Rng_DataRdyCallback ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Set_ErrorCallback( RNG_PERIPH_1, Ut_Rng_ErrorCallback ) );
@@ -947,14 +947,14 @@ void Ut_Rng_Set_Callbacks_RoundTrip( void )
     TEST_ASSERT_EQUAL_PTR( Ut_Rng_DataRdyCallback, dataRdyCb );
     TEST_ASSERT_EQUAL_PTR( Ut_Rng_ErrorCallback, errorCb );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Set_DataRdyCallback( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Set_DataRdyCallback( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Get_DataRdyCallback( RNG_PERIPH_1, &dataRdyCb ) );
     TEST_ASSERT_NULL( dataRdyCb );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_DataRdyCallback( RNG_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ErrorCallback( RNG_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_DataRdyCallback( RNG_PERIPH_CNT, NULL ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ErrorCallback( RNG_PERIPH_CNT, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_DataRdyCallback( RNG_PERIPH_1, RNG_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_ErrorCallback( RNG_PERIPH_1, RNG_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_DataRdyCallback( RNG_PERIPH_CNT, RNG_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_ErrorCallback( RNG_PERIPH_CNT, RNG_NULL_PTR ) );
 }
 
 /* ============================== INTERRUPTS ================================ */
@@ -990,7 +990,7 @@ void Ut_Rng_Set_Irq_ControlsNvicAndIe( void )
 
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_IrqActive( RNG_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_IrqInactive( RNG_PERIPH_CNT ) );
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_IrqState( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_IrqState( RNG_PERIPH_1, RNG_NULL_PTR ) );
 }
 
 
@@ -999,7 +999,7 @@ void Ut_Rng_Set_Irq_ControlsNvicAndIe( void )
  *
  * \par Expected results
  * - Set / get call NVIC with RNG IRQ, NVIC result is returned.
- * - NULL / invalid ID: RNG_REQUEST_ERROR without NVIC call.
+ * - RNG_NULL_PTR / invalid ID: RNG_REQUEST_ERROR without NVIC call.
  */
 void Ut_Rng_Set_IrqPriority_ForwardsToNvic( void )
 {
@@ -1012,13 +1012,13 @@ void Ut_Rng_Set_IrqPriority_ForwardsToNvic( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_RNG, 99u, NVIC_REQUEST_ERROR );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_IrqPriority( RNG_PERIPH_1, 99u ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_RNG, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_RNG, RNG_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &nvicPrio );
     TEST_ASSERT_EQUAL( RNG_REQUEST_OK, Rng_Get_IrqPriority( RNG_PERIPH_1, &irqPrio ) );
     TEST_ASSERT_EQUAL_UINT32( UT_RNG_IRQ_PRIO, irqPrio );
 
-    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_IrqPriority( RNG_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Get_IrqPriority( RNG_PERIPH_1, RNG_NULL_PTR ) );
     TEST_ASSERT_EQUAL( RNG_REQUEST_ERROR, Rng_Set_IrqPriority( RNG_PERIPH_CNT, 0u ) );
 }
 
@@ -1040,8 +1040,8 @@ void Ut_Rng_Isr_DataReady_CallsDataCallback( void )
 
     TEST_ASSERT_EQUAL_UINT32( 1u, utRng_DataCnt );
     TEST_ASSERT_EQUAL_UINT32( 0u, utRng_ErrorCnt );
-    TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, utRng_LastData.value[ 0u ] );
-    TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, utRng_LastData.value[ RNG_FIFO_LEN - 1u ] );
+    TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, utRng_LastData.Value[ 0u ] );
+    TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, utRng_LastData.Value[ RNG_FIFO_LEN - 1u ] );
 }
 
 
@@ -1104,7 +1104,7 @@ void Ut_Rng_Task_Blocking_CallsDataCallback( void )
     Rng_Task();
 
     TEST_ASSERT_EQUAL_UINT32( 1u, utRng_DataCnt );
-    TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, utRng_LastData.value[ 0u ] );
+    TEST_ASSERT_EQUAL_HEX32( UT_RNG_DATA, utRng_LastData.Value[ 0u ] );
     TEST_ASSERT_EQUAL_UINT32( 0u, utRng_ErrorCnt );
 }
 
@@ -1252,7 +1252,7 @@ static void Ut_Rng_Expect_LsiState( rcc_FunctionState_t lsiState )
 
     state = lsiState;
 
-    Rcc_Get_OscState_ExpectAndReturn( RCC_OSC_LSI, NULL, RCC_REQUEST_OK );
+    Rcc_Get_OscState_ExpectAndReturn( RCC_OSC_LSI, RNG_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_OscState_IgnoreArg_retState();
     Rcc_Get_OscState_ReturnThruPtr_retState( &state );
 }
@@ -1265,7 +1265,7 @@ static void Ut_Rng_Expect_PrevClock( rcc_PeriphId_t rccId, rcc_FunctionState_t c
 
     state = clockState;
 
-    Rcc_Get_PeriphState_ExpectAndReturn( rccId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( rccId, RNG_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &state );
 }
