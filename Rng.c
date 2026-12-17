@@ -168,7 +168,7 @@ rng_ModuleVersion_t Rng_Get_ModuleVersion( void )
  * \note  HSI48 is started by RCC module, PLL output Q shall be configured and
  *        running when it is selected (it is not started by RCC module).
  *
- * \param rngConfig [in]: Peripheral configuration structure. Must not be NULL.
+ * \param rngConfig [in]: Peripheral configuration structure. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -263,7 +263,7 @@ rng_RequestState_t Rng_Init( rng_ConfigStruct_t * const rngConfig )
  * peripheral, disables its clock and removes user callbacks.
  *
  * \param rngConfig [in]: Peripheral configuration structure (only PeriphId is used).
- *                        Must not be NULL.
+ *                        Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -387,7 +387,7 @@ void Rng_Task( void )
  * selection) configuration, blocking transfer style, interrupt priority 0,
  * no callbacks.
  *
- * \param rngConfig [out]: Pointer to configuration structure. Must not be NULL.
+ * \param rngConfig [out]: Pointer to configuration structure. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -504,7 +504,7 @@ rng_RequestState_t Rng_Set_ExecInactive( rng_PeriphId_t rngId )
  *
  * \param rngId  [in]: Peripheral identification
  * \param state [out]: Pointer to store state, \ref RNG_FUNCTION_ACTIVE if the
- *                     generation is running (also when paused). Must not be NULL.
+ *                     generation is running (also when paused). Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -656,7 +656,7 @@ rng_RequestState_t Rng_Set_ExecPauseInactive( rng_PeriphId_t rngId )
  * \brief Returns current pause state of peripheral data processing.
  *
  * \param rngId  [in]: Peripheral identification
- * \param state [out]: Pointer to store pause state. Must not be NULL.
+ * \param state [out]: Pointer to store pause state. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -697,7 +697,7 @@ rng_RequestState_t Rng_Get_ExecPauseState( rng_PeriphId_t rngId, rng_FunctionSta
  * with seed error must not be used).
  *
  * \param rngId [in] : Peripheral identification
- * \param data  [out]: Pointer to store random data. Must not be NULL.
+ * \param data  [out]: Pointer to store random data. Must not be RNG_NULL_PTR.
  *
  * \return Returns \ref RNG_REQUEST_OK if the complete block was read without
  *         seed error. Returns \ref RNG_REQUEST_ERROR if no data are ready,
@@ -720,7 +720,7 @@ rng_RequestState_t Rng_Get_Data( rng_PeriphId_t rngId, rng_RandomData_t * const 
 
                 if( RNG_REQUEST_OK == retValue )
                 {
-                    data->value[ index ] = LL_RNG_ReadRandData32( rng_PeriphConf[ rngId ].RngReg );
+                    data->Value[ index ] = LL_RNG_ReadRandData32( rng_PeriphConf[ rngId ].RngReg );
                 }
                 else
                 {
@@ -729,8 +729,10 @@ rng_RequestState_t Rng_Get_Data( rng_PeriphId_t rngId, rng_RandomData_t * const 
                 }
             }
 
-            if( ( RNG_REQUEST_OK      == retValue                                                 ) &&
-                ( RNG_LL_STATE_ACTIVE == LL_RNG_IsActiveFlag_SEIS( rng_PeriphConf[ rngId ].RngReg ) )    )
+            const uint32_t seedError = LL_RNG_IsActiveFlag_SEIS( rng_PeriphConf[ rngId ].RngReg );
+
+            if( ( RNG_REQUEST_OK      == retValue  ) &&
+                ( RNG_LL_STATE_ACTIVE == seedError )    )
             {
                 /* Seed error - data must not be used */
                 retValue = RNG_REQUEST_ERROR;
@@ -796,7 +798,7 @@ rng_RequestState_t Rng_Set_Configuration( rng_PeriphId_t rngId, rng_ConfigSelect
  * always reported.
  *
  * \param rngId           [in] : RNG peripheral ID
- * \param configSelection [out]: Pointer where configuration selection will be stored. Must not be NULL.
+ * \param configSelection [out]: Pointer where configuration selection will be stored. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -829,7 +831,7 @@ rng_RequestState_t Rng_Get_Configuration( rng_PeriphId_t rngId, rng_ConfigSelect
  * register.
  *
  * \param rngId [in] : RNG peripheral ID
- * \param state [out]: Pointer to state of data ready flag. Must not be NULL.
+ * \param state [out]: Pointer to state of data ready flag. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -869,7 +871,7 @@ rng_RequestState_t Rng_Get_DataReadyState( rng_PeriphId_t rngId, rng_FunctionSta
  * Error mask is created from error interrupt status flags (SEIS, CEIS).
  *
  * \param rngId   [in] : RNG peripheral ID
- * \param errMask [out]: Pointer to error mask. Must not be NULL.
+ * \param errMask [out]: Pointer to error mask. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -944,7 +946,9 @@ rng_RequestState_t Rng_Clear_Error( rng_PeriphId_t rngId, rng_Error_t errMask )
         {
             LL_RNG_ClearFlag_CEIS( rngReg );
 
-            if( RNG_LL_STATE_ACTIVE == LL_RNG_IsActiveFlag_CEIS( rngReg ) )
+            const uint32_t clockError = LL_RNG_IsActiveFlag_CEIS( rngReg );
+
+            if( RNG_LL_STATE_ACTIVE == clockError )
             {
                 retValue = RNG_REQUEST_ERROR;
             }
@@ -962,10 +966,15 @@ rng_RequestState_t Rng_Clear_Error( rng_PeriphId_t rngId, rng_Error_t errMask )
         {
             LL_RNG_ClearFlag_SEIS( rngReg );
 
-            if( ( RNG_LL_STATE_ACTIVE == LL_RNG_IsActiveFlag_SECS( rngReg ) ) &&
-                ( RNG_LL_STATE_ACTIVE == LL_RNG_IsEnabled( rngReg )         )    )
+            const uint32_t seedErrorState = LL_RNG_IsActiveFlag_SECS( rngReg );
+            const uint32_t rngEnabled = LL_RNG_IsEnabled( rngReg );
+
+            if( ( RNG_LL_STATE_ACTIVE == seedErrorState ) &&
+                ( RNG_LL_STATE_ACTIVE == rngEnabled     )    )
             {
-                if( RNG_REQUEST_OK != Rng_Set_Restart( rngId ) )
+                const rng_RequestState_t restartState = Rng_Set_Restart( rngId );
+
+                if( RNG_REQUEST_OK != restartState )
                 {
                     retValue = RNG_REQUEST_ERROR;
                 }
@@ -979,7 +988,9 @@ rng_RequestState_t Rng_Clear_Error( rng_PeriphId_t rngId, rng_Error_t errMask )
                 /* Seed error is not active or generator is stopped */
             }
 
-            if( RNG_LL_STATE_ACTIVE == LL_RNG_IsActiveFlag_SEIS( rngReg ) )
+            const uint32_t seedError = LL_RNG_IsActiveFlag_SEIS( rngReg );
+
+            if( RNG_LL_STATE_ACTIVE == seedError )
             {
                 retValue = RNG_REQUEST_ERROR;
             }
@@ -1072,7 +1083,7 @@ rng_RequestState_t Rng_Set_ClockErrorDetectInactive( rng_PeriphId_t rngId )
  * \brief Returns state of clock error detection functionality.
  *
  * \param rngId [in] : RNG peripheral ID
- * \param state [out]: Pointer to state of clock error detection functionality. Must not be NULL.
+ * \param state [out]: Pointer to state of clock error detection functionality. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1161,7 +1172,7 @@ rng_RequestState_t Rng_Set_AutoResetInactive( rng_PeriphId_t rngId )
  * STM32G4 RNG has no auto reset, the state is always inactive.
  *
  * \param rngId     [in]: RNG peripheral ID
- * \param reqState [out]: Pointer to state of auto reset functionality. Must not be NULL.
+ * \param reqState [out]: Pointer to state of auto reset functionality. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1303,7 +1314,7 @@ rng_RequestState_t Rng_Set_ClkDivider( rng_PeriphId_t rngId, rng_ClkDivider_t cl
  * STM32G4 RNG has no clock divider, \ref RNG_CLK_DIV_1 is always reported.
  *
  * \param rngId      [in] : RNG peripheral ID
- * \param clkDivider [out]: Pointer to clock divider value. Must not be NULL.
+ * \param clkDivider [out]: Pointer to clock divider value. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1338,7 +1349,7 @@ rng_RequestState_t Rng_Get_ClkDivider( rng_PeriphId_t rngId, rng_ClkDivider_t * 
  * The generated random data is passed as parameter to the callback function.
  *
  * \param rngId    [in]: RNG peripheral ID
- * \param callback [in]: Pointer to callback, can be NULL
+ * \param callback [in]: Pointer to callback, can be RNG_NULL_PTR
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1366,7 +1377,7 @@ rng_RequestState_t Rng_Set_DataRdyCallback( rng_PeriphId_t rngId, rng_DataRdyCal
  * \brief Returns data ready callback.
  *
  * \param rngId    [in] : RNG peripheral ID
- * \param callback [out]: Pointer to store callback pointer. Must not be NULL.
+ * \param callback [out]: Pointer to store callback pointer. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1399,7 +1410,7 @@ rng_RequestState_t Rng_Get_DataRdyCallback( rng_PeriphId_t rngId, rng_DataRdyCal
  * The error identification is passed as parameter to the callback function.
  *
  * \param rngId    [in]: RNG peripheral ID
- * \param callback [in]: Pointer to callback, can be NULL
+ * \param callback [in]: Pointer to callback, can be RNG_NULL_PTR
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1427,7 +1438,7 @@ rng_RequestState_t Rng_Set_ErrorCallback( rng_PeriphId_t rngId, rng_ErrCallback_
  * \brief Returns error callback
  *
  * \param rngId    [in] : RNG peripheral ID
- * \param callback [out]: Pointer to store callback pointer. Must not be NULL.
+ * \param callback [out]: Pointer to store callback pointer. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1550,7 +1561,7 @@ rng_RequestState_t Rng_Set_IrqInactive( rng_PeriphId_t rngId )
  *        in case of a error or data ready flag.
  *
  * \param rngId     [in]: RNG peripheral ID
- * \param reqState [out]: Activation state of peripheral interrupt request. Must not be NULL.
+ * \param reqState [out]: Activation state of peripheral interrupt request. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1623,7 +1634,7 @@ rng_RequestState_t Rng_Set_IrqPriority( rng_PeriphId_t rngId, rng_IrqPrio_t irqP
  * \brief Reads Interrupt Requests (IRQ) configured priority.
  *
  * \param rngId    [in]: RNG peripheral ID
- * \param irqPrio [out]: Configured priority. Must not be NULL.
+ * \param irqPrio [out]: Configured priority. Must not be RNG_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
@@ -1810,6 +1821,8 @@ static void Rng_IsrHandler( void )
 
     (void)Rng_Get_Error( rngId, &errMask );
 
+    const uint32_t dataReady = LL_RNG_IsActiveFlag_DRDY( rng_PeriphConf[ rngId ].RngReg );
+
     if( RNG_ERROR_NONE != errMask )
     {
         /*----------------------------- Error interrupt ----------------------*/
@@ -1824,7 +1837,7 @@ static void Rng_IsrHandler( void )
             /* Interrupt callback was not configured */
         }
     }
-    else if( RNG_LL_STATE_ACTIVE == LL_RNG_IsActiveFlag_DRDY( rng_PeriphConf[ rngId ].RngReg ) )
+    else if( RNG_LL_STATE_ACTIVE == dataReady )
     {
         /*-------------------- Data ready (DRDY) interrupt -------------------*/
         rng_RandomData_t         randData;
